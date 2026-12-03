@@ -43,7 +43,13 @@ ab()
 dbm()
 {
     echo "Trying deal = $deal using dbm"
-    depth-dbm-fc-solver --do-not-yield-solution 1 --iters-delta-limit "$MAX_ITERS" --offload-dir-path $PWD/offload/ <(pi-make-microsoft-freecell-board -t "$deal")
+    local offd="$PWD/offload"
+    if ! test -d "$offd"
+    then
+        printf "%s\\n" "executed in the wrong directory" 1>&2
+        return 1
+    fi
+    depth-dbm-fc-solver --do-not-yield-solution 1 --iters-delta-limit "$MAX_ITERS" --offload-dir-path "$offd" <(pi-make-microsoft-freecell-board -t "$deal")
 }
 
 dbm_tail()
@@ -82,7 +88,7 @@ filter()
 {
     out_fn="${out_dir}/depth-dbm-freecell-solver--0freecells--ms${deal}--clang--ts=$(date "+%s").log.txt"
     # See https://metacpan.org/dist/App-Timestamper-WithElapsed
-    timestamper-with-elapsed --from-start --output="${out_fn}"
+    timestamper-with-elapsed --from-start --output="${out_fn}" | commify
 }
 
 d()
